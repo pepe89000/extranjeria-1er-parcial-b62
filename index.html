@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Extranjería · IVASPE BS62</title>
+    <style>
+        /* === RESET Y FUENTES === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: white;
+            border-radius: 36px 36px 28px 28px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 28px 22px;
+            border-top: 8px solid #8e44ad;
+        }
+        /* === CABECERA === */
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #5e3370;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .badge {
+            background: linear-gradient(145deg, #8e44ad, #6c3483);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 60px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 8px;
+            box-shadow: 0 6px 0 #3a1f47;
+        }
+        .progreso-card {
+            background: #f3eaf7;
+            padding: 20px;
+            border-radius: 30px;
+            margin: 25px 0 20px;
+            border: 1px solid #d7bde2;
+        }
+        .progreso-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #5e3370;
+            margin-bottom: 10px;
+        }
+        .barra-fondo {
+            background: #d9c0e6;
+            height: 16px;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .barra-llena {
+            background: #2b7a4b;
+            height: 16px;
+            width: 0%;
+            border-radius: 40px;
+            transition: width 0.35s;
+        }
+        /* === TARJETAS DE PREGUNTA === */
+        .question-box {
+            background: white;
+            border: 1.5px solid #d9c0e6;
+            border-radius: 28px;
+            padding: 24px 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+        }
+        .q-header {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 20px;
+            background: #f4eafc;
+            padding: 12px 18px;
+            border-radius: 40px;
+        }
+        .q-num {
+            background: #8e44ad;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-right: 18px;
+            flex-shrink: 0;
+        }
+        .q-text {
+            font-weight: 700;
+            font-size: 1.08rem;
+            color: #4a235a;
+        }
+        .opciones {
+            margin-left: 12px;
+        }
+        .opcion {
+            display: flex;
+            align-items: baseline;
+            background: #faf5ff;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 22px;
+            border: 1.5px solid transparent;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .opcion:hover {
+            background: #edd9ff;
+            border-color: #b58fd6;
+        }
+        .opcion.selected {
+            background: #e5ccff;
+            border: 2.2px solid #8e44ad;
+        }
+        .opcion input[type="radio"] {
+            margin-right: 18px;
+            transform: scale(1.25);
+            accent-color: #8e44ad;
+            flex-shrink: 0;
+        }
+        .option-text {
+            font-size: 1rem;
+            color: #2c1a35;
+            line-height: 1.45;
+        }
+        /* === BOTONES GRANDES TÁCTILES === */
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 40px 0 20px;
+        }
+        .btn {
+            border: none;
+            padding: 18px 25px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            flex: 1 1 200px;
+            cursor: pointer;
+        }
+        .btn-corregir {
+            background: #1f8a5c;
+            color: white;
+            box-shadow: 0 7px 0 #0f5132;
+        }
+        .btn-corregir:active { transform: translateY(4px); box-shadow: 0 3px 0 #0f5132; }
+        .btn-revisar {
+            background: #8e44ad;
+            color: white;
+            box-shadow: 0 7px 0 #5e3370;
+        }
+        .btn-revisar:active { transform: translateY(4px); box-shadow: 0 3px 0 #5e3370; }
+        .btn-reiniciar {
+            background: #bc3b2b;
+            color: white;
+            box-shadow: 0 7px 0 #75281e;
+        }
+        .btn-reiniciar:active { transform: translateY(4px); box-shadow: 0 3px 0 #75281e; }
+
+        /* === PANEL DE RESULTADOS === */
+        .resultados {
+            background: #fefdf6;
+            border-left: 12px solid #8e44ad;
+            border-radius: 28px;
+            padding: 28px 22px;
+            margin-top: 30px;
+            display: none;
+        }
+        .puntuacion {
+            background: #8e44ad;
+            color: white;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-weight: 700;
+        }
+        .puntuacion span {
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+        .review-item {
+            background: white;
+            border-radius: 22px;
+            padding: 22px;
+            margin-top: 20px;
+            border-left: 8px solid;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.02);
+        }
+        .review-correct { border-left-color: #2b7a4b; background: #ebfff1; }
+        .review-incorrect { border-left-color: #c23b2b; background: #ffeceb; }
+        .review-unanswered { border-left-color: #d18a2c; background: #fff5e2; }
+        .correct { color: #1f8a5c; font-weight: 700; }
+        .incorrect { color: #bc3b2b; font-weight: 700; }
+        .unanswered { color: #b36b1e; font-weight: 700; }
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #5e727c;
+            border-top: 1px solid #d2b7e3;
+            padding-top: 20px;
+            font-size: 0.95rem;
+        }
+        /* === MÓVIL EXTRA === */
+        @media (max-width: 550px) {
+            .container { padding: 20px 14px; }
+            .q-num { width: 40px; height: 40px; font-size: 1.25rem; }
+            .opcion { padding: 14px; }
+            .btn { font-size: 1rem; padding: 16px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- CABECERA -->
+    <div style="text-align: center;">
+        <h1>🌍 IVASPE 62</h1>
+        <div class="badge">EXTRANJERÍA · 31 PREGUNTAS</div>
+    </div>
+
+    <!-- BARRA DE PROGRESO -->
+    <div class="progreso-card">
+        <div class="progreso-header">
+            <span id="respondidas">0</span> / 31 contestadas
+            <span id="porcentaje">0%</span>
+        </div>
+        <div class="barra-fondo">
+            <div class="barra-llena" id="barraProgreso"></div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE PREGUNTAS (se genera con JS) -->
+    <div id="listaPreguntas"></div>
+
+    <!-- BOTONES PRINCIPALES -->
+    <div class="acciones">
+        <button class="btn btn-corregir" id="btnCorregir">✅ CORREGIR</button>
+        <button class="btn btn-revisar" id="btnRevisar">🔍 VER RESPUESTAS</button>
+        <button class="btn btn-reiniciar" id="btnReiniciar">🔄 REINICIAR</button>
+    </div>
+
+    <!-- PANEL DE RESULTADOS Y REVISIÓN -->
+    <div class="resultados" id="panelResultados">
+        <div class="puntuacion">
+            <span id="aciertosNum">0</span>
+            <span style="font-size:1.3rem;">/31</span>
+        </div>
+        <div id="revisionHTML"></div>
+    </div>
+
+    <footer>
+        <p>📘 Extranjería · 1er Parcial · Basado en negritas del documento oficial</p>
+    </footer>
+</div>
+
+<script>
+    // -------------------------------------------------------------
+    //  BASE DE DATOS: 31 PREGUNTAS DE EXTRANJERÍA (EID)
+    //  RESPUESTA CORRECTA = LA QUE APARECE EN NEGRITA EN EL TEXTO
+    // -------------------------------------------------------------
+    const preguntas = [
+        {
+            id: "EID1",
+            texto: "1. ¿Cuál ha sido la última modificación legislativa en materia de extranjería, en el año 2024, con fecha de efecto en mayo de 2025?",
+            opciones: [
+                "a. Se ha modificado la Ley Orgánica con el apoyo necesario del Congreso de los Diputados.",
+                "b. No se ha producido ninguna modificación legislativa.",
+                "c. Aprobado el nuevo reglamento que regula la Ley Orgánica. Real Decreto 1155/2024, de 19 de noviembre."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "EID2",
+            texto: "2. Usted se encuentra interviniendo en vía pública. Identifica a un ciudadano de origen argelino, por lo tanto:",
+            opciones: [
+                "a. Nos encontramos ante un ciudadano comunitario",
+                "b. Nos encontramos ante un ciudadano extracomunitario",
+                "c. A nivel administrativo en materia de extranjería, se le identificará de igual forma que a un español, sin comprobar ningún dato relativo a su estancia o residencia."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID3",
+            texto: "3. Se considera persona extranjera, a los efectos de la aplicación de la Ley Orgánica 4/2000, de 11 de enero:",
+            opciones: [
+                "a. Aquel o aquella, que carezca de la nacionalidad española.",
+                "b. Solo se considera a los extracomunitarios como ciudadanos extranjeros.",
+                "c. Solo se considera a los comunitarios como ciudadanos extranjeros."
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID4",
+            texto: "4. En una identificación en vía pública, usted se encuentra interviniendo con un ciudadano de origen alemán, por lo tanto (señale la más correcta):",
+            opciones: [
+                "a. Será necesario identificarle únicamente con su pasaporte, ya que debemos comprobar los días de estancia o en su defecto la tenencia de una TIE.",
+                "b. El ciudadano comunitario, en este caso un ciudadano alemán, podrá identificarse con el documento nacional alemán. Una vez comprobado que es comunitario, si nos presenta un Certificado de Registro de Ciudadano de la UE, nos estará acreditando que reside en nuestro país.",
+                "c. No procede solicitar ningún tipo de documentación a un ciudadano alemán."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID5",
+            texto: "5. Usted de origen español, coge un vuelo desde el aeropuerto de Valencia con destino al aeropuerto de Orly-París (Francia), por lo tanto:",
+            opciones: [
+                "a. Necesitará pasar varios controles policiales, además de ser obligatorio el pasaporte para poder volar.",
+                "b. No necesitará pasar ningún control policial, ya que se trata de un cruce de frontera interior.",
+                "c. Realizará un cruce de frontera exterior."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID6",
+            texto: "6. El visado es:",
+            opciones: [
+                "a. Un segundo pasaporte que necesita el ciudadano para poder hacer un cruce de frontera interior.",
+                "b. Una TIE.",
+                "c. Se trata de una diligencia en forma de etiqueta adhesiva"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "EID7",
+            texto: "7. Un ciudadano extracomunitario, el cual realiza un cruce de frontera exterior. Viene a España en un vuelo de Colombia con destino Madrid Barajas, por lo tanto:",
+            opciones: [
+                "a. Será sometido a un control sistemático",
+                "b. Será sometido a un control minucioso",
+                "c. No será sometido a ningún control"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID8",
+            texto: "8. Se encuentra usted en la ciudad de Valencia interviniendo en vía pública, en una identificación de un ciudadano de origen argentino, le presenta una TIE en la que figura un domicilio de Zaragoza. El ciudadano le manifiesta que conoce la legislación y que debe notificar el cambio de domicilio a las autoridades competentes, pero abiertamente expresa que no lo va a hacer ya que no quiere y se niega a ello. En ese caso:",
+            opciones: [
+                "a. No procede intervención",
+                "b. Realizaré un acta de propuesta de sanción, en referencia a una infracción leve de la LO 4/2000, al no haber notificado el ciudadano el cambio de domicilio, con remisión a la Subdelegación/Delegación correspondiente.",
+                "c. Realizaré un parte de intervención/oficio, relatando los hechos descritos, con identificación de los actuantes, con remisión al Grupo Operativo de Extranjeros, para que el instructor, proceda a abrir un expediente por infracción leve, y una vez cerrado el expediente, sea remitido a la Subdelegación/Delegación del Gobierno correspondiente."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "EID9",
+            texto: "9. La instrucción de la Secretaría de Estado de Seguridad, que regula la detención por extranjería en base a la LO 4/2000, es la siguiente:",
+            opciones: [
+                "a. ISES 1/2024",
+                "b. ISES 10/2025",
+                "c. Ninguna de las anteriores."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID10",
+            texto: "10. Se encuentra interviniendo en vía pública, en una llamada en la que supuestamente se ha producido un hecho de violencia de género, varón agrede físicamente a una mujer. Se procede a la detención del varón en base al Código Penal. Una vez comprobada la situación de la víctima, comprueba que es de origen argelino, no se encuentra en estancia, no se encuentra en residencia, por lo tanto está en situación irregular (53.1a) y además tiene antecedentes por dos robos con fuerza. La actuación a seguir en materia de extranjería:",
+            opciones: [
+                "a. Contactar con el Grupo Operativo de Extranjeros, a fin de que el instructor pueda determinar la procedencia de la detención en base a la LO 4/2000",
+                "b. Directamente, proceder a la detención por encontrarse en situación irregular y darse los requisitos para una propuesta de expulsión",
+                "c. Al considerarse víctima de violencia de género, no procede intervención en materia de extranjería. Tiene derecho a una residencia temporal por circunstancias excepcionales."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "EID11",
+            texto: "11. ¿Cuál es la definición de persona extranjera según la Ley Orgánica de Extranjería?",
+            opciones: [
+                "a) Aquel o aquella que no sean españoles",
+                "b) Ninguna es correcta",
+                "c) Únicamente la LOEX considera personas extranjeras a los ciudadanos extracomunitarios",
+                "d) Únicamente la LOEX considera personas extranjeras a los ciudadanos comunitarios"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID12",
+            texto: "12. El principio del Acuerdo Schengen suponía:",
+            opciones: [
+                "a) Una supresión gradual de los controles sobre personas, capitales y mercancías",
+                "b) Una supresión gradual de capitales y mercancías",
+                "c) Una supresión gradual de capitales",
+                "d) Una supresión gradual de los controles sobre personas"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID13",
+            texto: "13. El Espacio Económico Europeo EEE, lo constituyen los siguiente países:",
+            opciones: [
+                "a) Noruega, Islandia y Liechtenstein",
+                "b) Croacia, Reino Unido y Liechtenstein",
+                "c) Islandia, Irlanda y Noruega",
+                "d) España, Portugal y Marruecos"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID14",
+            texto: "14. El día 1 de enero de 2023, ha entrado a formar parte de pleno derecho en el espacio Schengen:",
+            opciones: [
+                "a) Croacia",
+                "b) Portugal",
+                "c) Reino Unido",
+                "d) España"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID15",
+            texto: "15. El único Centro de Internamiento de Extranjeros que se encuentra en la Comunidad Valenciana, se encuentra en la ciudad de:",
+            opciones: [
+                "a) Valencia",
+                "b) Castellón",
+                "c) Sagunto",
+                "d) Alicante"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID16",
+            texto: "16. El internamiento en un CIE, Centro de Internamiento de Extranjeros, podrá durar:",
+            opciones: [
+                "a) El tiempo imprescindible para los fines del expediente, siendo su duración máxima 60 días.",
+                "b) No hay tiempo máximo.",
+                "c) El tiempo imprescindible para los fines del expediente, siendo su duración máxima 90 días.",
+                "d) El tiempo imprescindible para los fines del expediente, siendo su duración máxima 70 días."
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID17",
+            texto: "17. El 1 de enero de 2023 ha entrado a formar parte de pleno derecho en el espacio Schengen:",
+            opciones: [
+                "a) España",
+                "b) Croacia",
+                "c) Portugal",
+                "d) Reino Unido"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID18",
+            texto: "18. El Convenio Schengen NO es de aplicación a:",
+            opciones: [
+                "a) España",
+                "b) Chipre",
+                "c) Alemania",
+                "d) Noruega"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID19",
+            texto: "19. El ciudadano extracomunitario al que se le exige un visado para poder venir a España de vacaciones, sin superar los 90 días de estancia, necesitará solicitar:",
+            opciones: [
+                "a) Un visado de estancia",
+                "b) Una residencia",
+                "c) Un visado de residencia",
+                "d) Un visado de tránsito"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID20",
+            texto: "20. El Convenio de Aplicación del Acuerdo Schengen distingue entre:",
+            opciones: [
+                "a) Fronteras ordinarias y extranjeras",
+                "b) Fronteras interiores y fronteras exteriores",
+                "c) Fronteras nacionales y extranjeras",
+                "d) No distingue entre ningún tipo de fronteras"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID21",
+            texto: "21. El Código de Visados fija una política común para todos los Estados Schengen para la expedición de visados:",
+            opciones: [
+                "a) De corta duración",
+                "b) Ninguna es correcta",
+                "c) No fija una política común en cuanto a la expedición de ningún visado",
+                "d) De larga duración"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID22",
+            texto: "22. Una de las obligaciones de los transportistas que hubiesen trasladado a un territorio español, cuando le hubiera sido denegada la entrada para el cruce de fronteras:",
+            opciones: [
+                "a) Deberán hacerse cargo inmediatamente del extranjero que hubiese trasladado hasta la frontera aérea, marítima o terrestre correspondiente del territorio español, si a éste se le hubiera denegado la entrada por deficiencias en la documentación necesaria para el cruce de fronteras.",
+                "b) El ciudadano deberá costearse la vuelta a su país de origen.",
+                "c) Las compañías que transportan viajeros, no tienen ningún tipo de obligación cuando le sea denegada la entrada a un ciudadano.",
+                "d) La obligación de hacerse cargo del ciudadano le corresponde a las Autoridades que han denegado la entrada al ciudadano."
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID23",
+            texto: "23. El procedimiento preferente será aplicable cuando, tratándose de las infracciones previstas en la letra a) del apartado 1 del artículo 53, se diera alguna de las siguientes circunstancias: (señale la más completa)",
+            opciones: [
+                "a) El extranjero evitara o dificultase la expulsión, sin perjuicio de las actuaciones en ejercicio de sus derechos.",
+                "b) Las dos anteriores y cuando el extranjero representase un riesgo para el orden público, la seguridad pública o la seguridad nacional.",
+                "c) Ninguna de las anteriores es correcta",
+                "d) Riesgo de incomparecencia."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "EID24",
+            texto: "24. La infracción grave que contempla el artículo 53.1 apartado a de la LO 4/2000 de 11 de enero:",
+            opciones: [
+                "a) No existen las infracciones graves en la citada Ley.",
+                "b) El retraso, hasta tres meses, en la solicitud de renovación de las autorizaciones una vez hayan caducado.",
+                "c) Ninguna corresponde al artículo 53.1ª.",
+                "d) Encontrarse irregularmente en territorio español, por no haber obtenido la prórroga de estancia, carecer de autorización de residencia o tener caducada más de tres meses la mencionada autorización, y siempre que el interesado no hubiere solicitado la renovación de la misma en el plazo previsto reglamentariamente."
+            ],
+            correcta: "d"
+        },
+        {
+            id: "EID25",
+            texto: "25. En el caso de localizar una posible víctima de trata de seres humanos:",
+            opciones: [
+                "a) No es relevante informarle a la víctima de los derechos que tiene situación irregular, procederemos como tal.",
+                "b) En caso de encontrarse en situación irregular, procederemos a su detención con el fin de ejecutar la expulsión.",
+                "c) Ninguna es correcta.",
+                "d) Debemos informarle que existe la posibilidad de que la Brigada de Extranjería y Fronteras de nuestra demarcación policial pueda aplicar el artículo 59 bis de la 4/2000."
+            ],
+            correcta: "d"
+        },
+        {
+            id: "EID26",
+            texto: "26. La llegada de una embarcación tipo patera a una playa del territorio nacional, con diversas personas que pretenden entrar ilegalmente en el país, implica:",
+            opciones: [
+                "a) Una devolución.",
+                "b) Ninguna es correcta.",
+                "c) Una expulsión.",
+                "d) No implica intervención, las playas se consideran un puesto habilitado de entrada legal"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "EID27",
+            texto: "27. La Ley Orgánica que regula la materia de extranjería es:",
+            opciones: [
+                "a) Ninguna es correcta.",
+                "b) Ley 5/2016 de 8 de abril.",
+                "c) LO 4/2000 de 11 de enero.",
+                "d) Ley 7/2022 de 4 de marzo."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "EID28",
+            texto: "28. En relación con la trata de seres humanos, concretamente con la explotación sexual, podemos distinguir las siguientes fases:",
+            opciones: [
+                "a) Análisis y explotación",
+                "b) Análisis y captación",
+                "c) Canalización y transporte",
+                "d) Captación, transporte y explotación"
+            ],
+            correcta: "d"
+        },
+        {
+            id: "EID29",
+            texto: "29. Cuando se aplica por parte de un Grupo de Extranjería el art.59 bis de la LOEX, la víctima detectada tendrá un período de restablecimiento y reflexión de...",
+            opciones: [
+                "a) de 15 días",
+                "b) máximo 60 días",
+                "c) al menos, noventa días, y deberá ser suficiente para que la víctima pueda decidir si desea cooperar.",
+                "d) de al menos 60 días"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "EID30",
+            texto: "30. Identifica en vía pública a un ciudadano extracomunitario. Se identifica con una tarjeta roja. El hecho de que le haya sido expedida la tarjeta roja quiere decir...",
+            opciones: [
+                "a) Es un empadronamiento",
+                "b) Ninguna es correcta",
+                "c) Que su solicitud de protección internacional se encuentra en estudio.",
+                "d) Que ha solicitado protección internacional y ha sido reconocido como refugiado"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "EID31",
+            texto: "31. En España la protección internacional está regulada por:",
+            opciones: [
+                "a) Ley 12/2009, de 30 de octubre, reguladora del derecho de asilo y de la protección subsidiaria.",
+                "b) 4/2000 LOEX",
+                "c) 4/2015 de Protección de la Seguridad Ciudadana",
+                "d) 4/2024 SES"
+            ],
+            correcta: "a"
+        }
+    ];
+
+    // -------------------------------
+    //  LÓGICA DE LA APLICACIÓN
+    // -------------------------------
+    const totalPreg = preguntas.length;
+    let respuestasUsuario = {};
+
+    // Inicializa respuestas a null
+    function inicializarRespuestas() {
+        preguntas.forEach(p => respuestasUsuario[p.id] = null);
+    }
+    inicializarRespuestas();
+
+    // Renderiza todas las preguntas en el DOM
+    function renderPreguntas() {
+        const contenedor = document.getElementById('listaPreguntas');
+        contenedor.innerHTML = '';
+
+        preguntas.forEach((p, idx) => {
+            const divQ = document.createElement('div');
+            divQ.className = 'question-box';
+
+            // Cabecera con número
+            const header = document.createElement('div');
+            header.className = 'q-header';
+            header.innerHTML = `<span class="q-num">${idx+1}</span>
+                                <span class="q-text">${p.texto}</span>`;
+            divQ.appendChild(header);
+
+            // Opciones
+            const opcionesDiv = document.createElement('div');
+            opcionesDiv.className = 'opciones';
+
+            p.opciones.forEach((opt, optIndex) => {
+                const letra = String.fromCharCode(97 + optIndex);
+                const optDiv = document.createElement('div');
+                optDiv.className = 'opcion';
+                optDiv.id = `opc-${p.id}-${letra}`;
+
+                const label = document.createElement('label');
+                label.style.display = 'flex';
+                label.style.width = '100%';
+                label.style.alignItems = 'flex-start';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = p.id;
+                radio.value = letra;
+                radio.dataset.preguntaId = p.id;
+
+                const spanOpt = document.createElement('span');
+                spanOpt.className = 'option-text';
+                spanOpt.innerText = opt;
+
+                label.appendChild(radio);
+                label.appendChild(spanOpt);
+                optDiv.appendChild(label);
+                opcionesDiv.appendChild(optDiv);
+            });
+            divQ.appendChild(opcionesDiv);
+            contenedor.appendChild(divQ);
+        });
+    }
+
+    // Actualiza barra de progreso
+    function actualizarProgreso() {
+        let contestadas = Object.values(respuestasUsuario).filter(r => r !== null).length;
+        let porcent = (contestadas / totalPreg) * 100;
+        document.getElementById('respondidas').innerText = contestadas;
+        document.getElementById('porcentaje').innerText = Math.round(porcent) + '%';
+        document.getElementById('barraProgreso').style.width = porcent + '%';
+    }
+
+    // Escucha cambios en los radios
+    function escucharRadios() {
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'radio') {
+                const pregId = e.target.dataset.preguntaId;
+                const valor = e.target.value;
+                respuestasUsuario[pregId] = valor;
+
+                document.querySelectorAll(`input[name="${pregId}"]`).forEach(input => {
+                    const padre = input.closest('.opcion');
+                    if (padre) padre.classList.remove('selected');
+                });
+                const opcionSel = e.target.closest('.opcion');
+                if (opcionSel) opcionSel.classList.add('selected');
+
+                actualizarProgreso();
+            }
+        });
+    }
+
+    // Corregir: calcula aciertos
+    function corregirExamen() {
+        let aciertos = 0, fallos = 0, nulas = 0;
+        preguntas.forEach(p => {
+            const userResp = respuestasUsuario[p.id];
+            if (!userResp) nulas++;
+            else if (userResp === p.correcta) aciertos++;
+            else fallos++;
+        });
+        return { aciertos, fallos, nulas };
+    }
+
+    // Muestra resultados y revisión detallada
+    function mostrarResultados() {
+        const res = corregirExamen();
+        document.getElementById('aciertosNum').innerText = res.aciertos;
+        document.getElementById('panelResultados').style.display = 'block';
+
+        let htmlRevision = '<h3 style="margin-bottom:16px;color:#5e3370;">📋 REVISIÓN DETALLADA</h3>';
+        preguntas.forEach((p, idx) => {
+            const user = respuestasUsuario[p.id];
+            const esCorrecto = user === p.correcta;
+            let claseEstado = 'review-unanswered';
+            let textoEstado = '⏳ Sin responder';
+            if (user) {
+                if (esCorrecto) { claseEstado = 'review-correct'; textoEstado = '✅ Correcta'; }
+                else { claseEstado = 'review-incorrect'; textoEstado = '❌ Incorrecta'; }
+            }
+            const idxCorrecta = p.correcta.charCodeAt(0) - 97;
+            const textCorrecto = p.opciones[idxCorrecta] || '';
+
+            let textUsuario = 'No respondida';
+            if (user) {
+                const idxUser = user.charCodeAt(0) - 97;
+                textUsuario = p.opciones[idxUser] || user;
+            }
+
+            htmlRevision += `<div class="review-item ${claseEstado}">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">
+                    <strong style="font-size:1.05rem;">${idx+1}. ${p.texto}</strong>
+                    <span style="font-weight:700;">${textoEstado}</span>
+                </div>
+                <div style="margin-top:12px; padding-left:6px;">
+                    <div><span style="font-weight:600;">Tu respuesta:</span> ${textUsuario}</div>
+                    <div><span style="font-weight:600; color:#8e44ad;">Correcta:</span> ${textCorrecto}</div>
+                </div>
+            </div>`;
+        });
+        document.getElementById('revisionHTML').innerHTML = htmlRevision;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Reiniciar todo
+    function reiniciarExamen() {
+        inicializarRespuestas();
+        document.querySelectorAll('input[type="radio"]').forEach(r => {
+            r.checked = false;
+            const optPadre = r.closest('.opcion');
+            if (optPadre) optPadre.classList.remove('selected');
+        });
+        document.getElementById('panelResultados').style.display = 'none';
+        actualizarProgreso();
+    }
+
+    // Modo revisión
+    function modoRevision() {
+        mostrarResultados();
+    }
+
+    // INICIALIZAR
+    function iniciarApp() {
+        renderPreguntas();
+        escucharRadios();
+        actualizarProgreso();
+
+        document.getElementById('btnCorregir').addEventListener('click', mostrarResultados);
+        document.getElementById('btnReiniciar').addEventListener('click', reiniciarExamen);
+        document.getElementById('btnRevisar').addEventListener('click', modoRevision);
+    }
+
+    window.addEventListener('DOMContentLoaded', iniciarApp);
+</script>
+</body>
+</html>
